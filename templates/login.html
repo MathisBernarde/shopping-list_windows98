@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Login / Register{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto;">
+    
+    <div class="tabs">
+        <div class="tab {% if active_tab != 'register' %}active{% endif %}" data-target="login-form-container">Log In</div>
+        <div class="tab {% if active_tab == 'register' %}active{% endif %}" data-target="register-form-container">Register</div>
+    </div>
+
+    <!-- Login Form -->
+    <div class="win98-window tab-content {% if active_tab != 'register' %}active{% endif %}" id="login-form-container">
+        <div class="win98-titlebar">
+            <span>Login.exe</span>
+            <span style="background: #c0c0c0; color: #000; border: 1px solid #fff; padding: 0 4px; border-right-color: #808080; border-bottom-color: #808080;">X</span>
+        </div>
+        <div class="win98-content">
+            <form action="{{ url_for('auth.login') }}" method="post">
+                <div class="form-group">
+                    <label for="login-username">Username:</label>
+                    <input type="text" id="login-username" name="username" required style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" name="password" required style="width: 100%; box-sizing: border-box;">
+                </div>
+                <button type="submit" class="win98-button">OK</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Form -->
+    <div class="win98-window tab-content {% if active_tab == 'register' %}active{% endif %}" id="register-form-container">
+        <div class="win98-titlebar">
+            <span>Register.exe</span>
+            <span style="background: #c0c0c0; color: #000; border: 1px solid #fff; padding: 0 4px; border-right-color: #808080; border-bottom-color: #808080;">X</span>
+        </div>
+        <div class="win98-content">
+            <form action="{{ url_for('auth.register') }}" method="post">
+                <div class="form-group">
+                    <label for="register-username">Username:</label>
+                    <input type="text" id="register-username" name="username" required style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" name="email" required style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password (min 8 chars):</label>
+                    <input type="password" id="register-password" name="password" minlength="8" required style="width: 100%; box-sizing: border-box;">
+                    <div id="password-strength"><div></div></div>
+                </div>
+                <button type="submit" class="win98-button">Register</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

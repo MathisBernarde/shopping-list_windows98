@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Shopping Lists{% endblock %}
+
+{% block content %}
+<div class="win98-window">
+    <div class="win98-titlebar">
+        <span>Desktop.exe</span>
+        <span style="background: #c0c0c0; color: #000; border: 1px solid #fff; padding: 0 4px; border-right-color: #808080; border-bottom-color: #808080;">X</span>
+    </div>
+    <div class="win98-content" style="background-color: #008080; min-height: 400px; color: white;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--win-bg); color: var(--win-text); padding: 10px; border: 2px outset #fff;">
+            <div>
+                <strong>Welcome, {{ session['username'] }}!</strong>
+            </div>
+            <div>
+                <a href="{{ url_for('auth.logout') }}"><button class="win98-button">Logout</button></a>
+            </div>
+        </div>
+
+        <div class="win98-window" style="background: var(--win-bg); color: var(--win-text); display: inline-block; width: auto; margin-bottom: 30px;">
+            <div class="win98-titlebar"><span>New List</span></div>
+            <div class="win98-content">
+                <form action="{{ url_for('new_list') }}" method="post" class="inline-form">
+                    <input type="text" name="title" placeholder="List Title" required>
+                    <input type="color" name="color" value="#ffcc00" title="List Color">
+                    <button type="submit" class="win98-button">Create</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            {% if lists %}
+                {% for list in lists %}
+                    <a href="{{ url_for('view_list', list_id=list.list_id) }}" style="text-decoration: none;">
+                        <div class="list-card">
+                            <div class="folder-icon" style="background-color: {{ list.color }};"></div>
+                            <div style="color: white; background-color: #000080; padding: 2px 5px; display: inline-block;">
+                                {{ list.title }}
+                            </div>
+                            <div style="font-size: 12px; margin-top: 5px;">
+                                Items: {{ list.done_items }} / {{ list.total_items }}
+                            </div>
+                            <div style="font-size: 10px; color: #d4d4d4;">
+                                {{ list.creation_date }}
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div class="win98-window" style="background: var(--win-bg); color: var(--win-text); width: 100%; text-align: center;">
+                    <div class="win98-content">
+                        <img src="https://cdn-icons-png.flaticon.com/512/732/732220.png" width="32" style="filter: grayscale(100%);">
+                        <p>No lists yet. Create your first one!</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

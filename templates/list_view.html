@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ lst.title }} - List View{% endblock %}
+
+{% block content %}
+<div class="win98-window">
+    <div class="win98-titlebar" style="background-color: {{ lst.color|default('#000080') }};">
+        <span>List.exe - {{ lst.title }}</span>
+        <div>
+            <span style="background: #c0c0c0; color: #000; border: 1px solid #fff; padding: 0 4px; border-right-color: #808080; border-bottom-color: #808080;">_</span>
+            <span style="background: #c0c0c0; color: #000; border: 1px solid #fff; padding: 0 4px; border-right-color: #808080; border-bottom-color: #808080;">[]</span>
+            <a href="{{ url_for('dashboard') }}" style="text-decoration: none;">
+                <span style="background: #c0c0c0; color: #000; border: 1px solid #fff; padding: 0 4px; border-right-color: #808080; border-bottom-color: #808080; cursor: pointer;">X</span>
+            </a>
+        </div>
+    </div>
+    
+    <div class="win98-content">
+        <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+            <a href="{{ url_for('dashboard') }}"><button class="win98-button">&lt; Back</button></a>
+            
+            <form action="{{ url_for('delete_list', list_id=lst.list_id) }}" method="post" class="delete-form" style="display:inline;">
+                <button type="submit" class="win98-button" style="color: darkred;">Delete List</button>
+            </form>
+            
+            <!-- Edit List Title -->
+            <form action="{{ url_for('edit_list', list_id=lst.list_id) }}" method="post" style="display:inline; margin-left: auto;">
+                <input type="text" name="title" value="{{ lst.title }}" required style="width: 150px;">
+                <button type="submit" class="win98-button">Rename</button>
+            </form>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--win-border-dark); border-bottom: 1px solid var(--win-border-light); margin: 15px 0;">
+
+        <!-- Add Item Form -->
+        <form action="{{ url_for('new_item', list_id=lst.list_id) }}" method="post" class="inline-form" id="new-item-form">
+            <input type="text" name="name" id="item-name" placeholder="Item Name" required style="flex-grow: 1;">
+            <input type="text" name="quantity" placeholder="Qty (e.g. 2, 500g)" style="width: 100px;">
+            <input type="text" name="category" placeholder="Category" style="width: 120px;">
+            <input type="date" name="due_date" title="Due Date">
+            <button type="submit" class="win98-button" style="font-weight: bold;">Add Item</button>
+        </form>
+
+        <hr style="border: none; border-top: 1px solid var(--win-border-dark); border-bottom: 1px solid var(--win-border-light); margin: 15px 0;">
+
+        <!-- Clear Done Button -->
+        {% set has_done = False %}
+        {% for item in items %}
+            {% if item.is_done %}{% set has_done = True %}{% endif %}
+        {% endfor %}
+
+        {% if has_done %}
+            <form action="{{ url_for('clear_done', list_id=lst.list_id) }}" method="post" class="delete-form" style="margin-bottom: 10px;">
+                <button type="submit" class="win98-button">Clear Done Items</button>
+            </form>
+        {% endif %}
+
+        <!-- Items Table -->
+        <div style="overflow-x: auto;">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;">Done</th>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Category</th>
+                        <th>Due</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr class="{% if item.is_done %}item-done{% endif %}">
+                        <td style="text-align: center;">
+                            <form action="{{ url_for('toggle_item', item_id=item.item_id) }}" method="post" class="toggle-form">
+                                <input type="checkbox" {% if item.is_done %}checked{% endif %}>
+                            </form>
+                        </td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.quantity or '' }}</td>
+                        <td>{{ item.category or '' }}</td>
+                        <td>{{ item.due_date or '' }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_item', item_id=item.item_id) }}" method="post" class="delete-form" style="display:inline;">
+                                <button type="submit" class="win98-button" style="padding: 1px 5px;">Del</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 20px;">No items in this list yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
